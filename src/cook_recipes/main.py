@@ -1,12 +1,12 @@
 #! /usr/bin/env python3
 
 import argparse
+from collections import Counter
 from datetime import datetime
 from functools import cache
 from pathlib import Path
 import sys
 from typing import Any
-from typing import Dict
 from typing import List
 from typing import Optional
 
@@ -96,46 +96,54 @@ def run(
     locale: str, title: str
 ):
     global base_ingredients
+    global recipes
 
     yaml.add_representer(float, float_representer)
 
-    products: Dict = {}
+    products = {}
+    recipes = {}
 
     general = load_yaml(".", "general")
     colors = load_yaml(".", "colors")
     base_ingredients = load_yaml("ingredients", base_ingredients_file)
+
+    orders: Counter[str] = Counter()
+
     for order_file in order_files:
-        orders = load_yaml("orders", order_file)
+        orders.update(load_yaml("orders", order_file))
 
-        for order_product, order_quantity in orders.items():
-            if order_quantity == 0:
-                continue
+    # Process each product once
+    for order_product, order_quantity in orders.items():
+        if order_quantity == 0:
+            continue
 
-            product = load_yaml("products", order_product)
-            products[order_product] = {}
+        product = load_yaml("products", order_product)
+        products[order_product] = {}
 
-            dough_weight = product["dough_weight"]
-            loss_rate = product.get("loss_rate", 1)
-            weight = order_quantity * dough_weight * loss_rate
-            price = follow_recipe(product["recipe"], weight)
+        dough_weight = product["dough_weight"]
+        loss_rate = product.get("loss_rate", 0) + 1.0
+        weight = order_quantity * dough_weight * loss_rate
+        price = follow_recipe(product["recipe"], weight)
 
-            products[order_product]["recipe"] = {product["recipe"]: weight}
-            products[order_product]["quantity"] = order_quantity
-            products[order_product]["dough_weight"] = dough_weight
+        products[order_product]["recipe"] = {
+            product["recipe"]: weight
+        }
+        products[order_product]["quantity"] = order_quantity
+        products[order_product]["dough_weight"] = dough_weight
 
-            if "selling_price_per_kg_incl_taxes" in product:
-                selling_price_per_kg_incl_taxes = product["selling_price_per_kg_incl_taxes"]
-                products[order_product]["selling_price_per_kg_incl_taxes"] = selling_price_per_kg_incl_taxes
-                selling_price_per_piece_incl_taxes = selling_price_per_kg_incl_taxes * product["bread_baked_weight"]
-                products[order_product]["selling_price_per_piece_incl_taxes"] = selling_price_per_piece_incl_taxes
+        if "selling_price_per_kg_incl_taxes" in product:
+            selling_price_per_kg_incl_taxes = product["selling_price_per_kg_incl_taxes"]
+            products[order_product]["selling_price_per_kg_incl_taxes"] = selling_price_per_kg_incl_taxes
+            selling_price_per_piece_incl_taxes = selling_price_per_kg_incl_taxes * product["bread_baked_weight"]
+            products[order_product]["selling_price_per_piece_incl_taxes"] = selling_price_per_piece_incl_taxes
 
-                selling_price_per_piece_excl_taxes = selling_price_per_piece_incl_taxes / general["vat"]
-                products[order_product]["selling_price_per_piece_excl_taxes"] = selling_price_per_piece_excl_taxes
-                cost_price_per_piece_excl_taxes = price / order_quantity
-                products[order_product]["cost_price_per_piece_excl_taxes"] = cost_price_per_piece_excl_taxes
-                gross_margin_rate = (selling_price_per_piece_excl_taxes - cost_price_per_piece_excl_taxes) \
-                    / selling_price_per_piece_excl_taxes
-                products[order_product]["gross_margin_rate"] = gross_margin_rate * 100
+            selling_price_per_piece_excl_taxes = selling_price_per_piece_incl_taxes / general["vat"]
+            products[order_product]["selling_price_per_piece_excl_taxes"] = selling_price_per_piece_excl_taxes
+            cost_price_per_piece_excl_taxes = price / order_quantity
+            products[order_product]["cost_price_per_piece_excl_taxes"] = cost_price_per_piece_excl_taxes
+            gross_margin_rate = (selling_price_per_piece_excl_taxes - cost_price_per_piece_excl_taxes) \
+                / selling_price_per_piece_excl_taxes
+            products[order_product]["gross_margin_rate"] = gross_margin_rate * 100
 
     text_report(products, recipes)
     if html_file is not None:

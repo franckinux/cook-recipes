@@ -1,5 +1,5 @@
 recipe: pate_olives_herbes_provence
-loss_rate: 1.03
+loss_rate: 0.03
 dough_weight: 0.412
 bread_baked_weight: 0.350
 selling_price_per_kg_incl_taxes: 15

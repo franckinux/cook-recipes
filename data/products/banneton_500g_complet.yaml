@@ -1,5 +1,5 @@
 recipe: campagne_complet
-loss_rate: 1.03
+loss_rate: 0.03
 dough_weight: 0.588
 bread_baked_weight: 0.5
 selling_price_per_kg_incl_taxes: 4.5
