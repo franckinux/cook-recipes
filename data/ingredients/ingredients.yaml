@@ -121,13 +121,8 @@ poudre_levante:
      provider: Intermarché
      conditioning: 1kg
      comment: prix au pif
-levure-boulangerie:
-     price: 6
-     provider: Intermarché
-     conditioning: 1kg
-     comment: prix au pif
 levure_boulangerie:
-     price: 5
+     price: 6
      provider: Intermarché
      conditioning: 1kg
      comment: prix au pif
@@ -138,6 +133,11 @@ citron:
      comment: prix au pif
 eau_fleur_oranger:
      price: 30
+     provider: Intermarché
+     conditioning: 1kg
+     comment: prix au pif
+noix:
+     price: 6
      provider: Intermarché
      conditioning: 1kg
      comment: prix au pif

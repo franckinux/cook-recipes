@@ -12,7 +12,7 @@ The `data` directory contains the input data:
 - `products/*.yaml`: one file per product
     - `recipe`: name of the recipe. Must haxive a corresponding file in the
       `recipes` directory;
-    - `loss_rate`: used to increase the produced quantity (example: 1.03);
+    - `loss_rate`: used to increase the produced quantity (example: 0.03);
     - `dough_weight`: weight of the dough;
     - `bread_baked_weight`:  weight of the baked product;
     - `selling_price_per_kg_incl_taxes` (optional);
@@ -48,7 +48,7 @@ order `orders/orders.yaml`. It has been generated with the following command:
 
 .. code-block:: console
 
-    python3 main.py -m plan -t "Example production"
+    cook-recipe -m plan -t "Example production"
 
 Optionally, you can convert the html file to a pdf one (requires to install the
 package `wkhtmltopdf`):

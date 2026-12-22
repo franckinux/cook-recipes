@@ -32,7 +32,7 @@ msgstr "Prix de revient pièce HT"
 
 #: templates/template.html:62
 msgid "Selling price per piece excluding taxes"
-msgstr "Prix de vente pièce TTC"
+msgstr "Prix de vente pièce HT"
 
 #: templates/template.html:66
 msgid "Gross margin rate"
