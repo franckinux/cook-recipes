@@ -64,4 +64,3 @@ msgstr "Poids total"
 
 #~ msgid "Products"
 #~ msgstr "Produits"
-

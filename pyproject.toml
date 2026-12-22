@@ -1,0 +1,31 @@
+[project]
+name = "cook-recipes"
+dynamic = ["version"]
+description = "Generate list of ingredient and their respective quantities from recipes and orders"
+authors = [{ name = "Franck Barbenoire", email = "fbarbenoire@gmail.com" }]
+readme = "README.rst"
+requires-python = ">=3.12"
+dependencies = [
+    "Babel==2.19.0",
+    "Jinja2==3.1.6",
+    "MarkupSafe==3.0.4",
+    "PyYAML==6.0.5",
+    "pytz==2026.6",
+]
+keywords = ["cook", "recipes"]
+
+[project.urls]
+Homepage = "https://github.com/franckinux/cook-recipes"
+
+[build-system]
+requires = ["flit_core >=3.12,<4"]
+build-backend = "flit_core.buildapi"
+
+[project.scripts]
+cook-recipe="cook_recipes.main:main"
+
+[tool.mypy]
+python_version = 3.12
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

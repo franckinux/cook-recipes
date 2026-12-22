@@ -60,4 +60,3 @@ msgstr ""
 #: templates/template.html:117
 msgid "Total weight"
 msgstr ""
-

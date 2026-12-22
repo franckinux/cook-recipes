@@ -31,8 +31,6 @@ def load_yaml(directory: str, basename: str) -> Any:
 
 
 def follow_recipe(recipe_name: str, recipe_quantity: float) -> float:
-    global recipes
-
     if recipe_name in base_ingredients:
         return base_ingredients[recipe_name]["price"] * recipe_quantity
     else:
@@ -68,14 +66,19 @@ def html_report(
     products: dict, recipes: dict, colors: dict, html_file: str, locale: str,
     title: str
 ):
+    path = Path(__file__).parents[0]
+    template_dir = Path(path, "templates")
+
     env = Environment(
         extensions=["jinja2.ext.i18n"],
-        loader=FileSystemLoader("./templates"),
+        loader=FileSystemLoader(template_dir),
         autoescape=select_autoescape()
     )
-    translations = Translations.load("locales/translations", [locale])
-    env.install_gettext_translations(translations)
     template = env.get_template("template.html")
+
+    translations = Translations.load(Path(path, "locales/translations"), [locale])
+    env.install_gettext_translations(translations)
+
     html_path = Path(html_file).with_suffix(".html")
     with open(html_path, "w") as f:
         f.write(template.render(
@@ -88,7 +91,7 @@ def float_representer(dumper, value):
     return dumper.represent_scalar(u'tag:yaml.org,2002:float', text)
 
 
-def main(
+def run(
     base_ingredients_file: str, order_files: List[str], html_file: Optional[str],
     locale: str, title: str
 ):
@@ -139,7 +142,7 @@ def main(
         html_report(products, recipes, colors, html_file, locale, title)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("-o", "--orders", nargs='*', default=["orders"])
     parser.add_argument("-i", "--ingredients", default="ingredients")
@@ -150,4 +153,8 @@ if __name__ == "__main__":
 
     title = args.title if args.title is not None else format_datetime(datetime.now(), locale=args.locale)
 
-    main(args.ingredients, args.orders, args.html, args.locale, title)
+    run(args.ingredients, args.orders, args.html, args.locale, title)
+
+
+if __name__ == "__main__":
+    main()
